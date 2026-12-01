@@ -1,0 +1,306 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Colours ─────────────────────────────────────────────────────────────── */
+
+/* Every colour on the page is a variable: dark mode's values here, and light
+   mode's below. The code editor (editor_ffi.mjs) uses them too. */
+.app {
+  --bg: #1a1a2e;
+  --panel: #0f0f1e;
+  --header: #1a1a3e;
+  --editor-bg: #0d0d1a;
+  --canvas-bg: #0a0a14;
+  --overlay: rgba(10, 10, 20, 0.85);
+  --border: #3a3a5e;
+  --button: #2a2a4a;
+  --button-border: #4a4a8a;
+  --text: #d4c5a0;
+  --text-strong: #e8d8b0;
+  --text-dim: #b8a888;
+  --error: #ff8a8a;
+  --blue: #89ddff;
+  --ref-title: #8a8aca;
+  --ref-desc: #6a7a8a;
+  /* The code editor. */
+  --gutter: #3a3a5e;
+  --active-line: #16162c;
+  --selection: #2c3a5c;
+  --bracket: #2a4a3a;
+  --syntax-keyword: #c792ea;
+  --syntax-comment: #6a7a6a;
+  --syntax-string: #c3e88d;
+  --syntax-number: #f78c6c;
+  --syntax-atom: #82aaff;
+  --syntax-type: #ffcb6b;
+}
+.app.light {
+  --bg: #f4f1e8;
+  --panel: #ebe7dc;
+  --header: #e2ddd0;
+  --editor-bg: #fbfaf5;
+  --canvas-bg: #ffffff;
+  --overlay: rgba(255, 255, 255, 0.85);
+  --border: #c9c3b4;
+  --button: #e2ddd0;
+  --button-border: #a8a294;
+  --text: #33302a;
+  --text-strong: #1c1a16;
+  --text-dim: #5c574c;
+  --error: #b3261e;
+  --blue: #0b6e99;
+  --ref-title: #5a5aa0;
+  --ref-desc: #5a6a7a;
+  --gutter: #a8a294;
+  --active-line: #f0ede2;
+  --selection: #cfdcf5;
+  --bracket: #b8e0c4;
+  --syntax-keyword: #7b3fb5;
+  --syntax-comment: #6a7a6a;
+  --syntax-string: #4a7a1a;
+  --syntax-number: #c2501e;
+  --syntax-atom: #2a5bd0;
+  --syntax-type: #9a6a00;
+}
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid var(--border);
+  background: var(--panel);
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--button);
+  color: var(--text);
+  border: 1px solid var(--button-border);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: var(--border); }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--header);
+  border-bottom: 1px solid var(--border);
+}
+.code-title {
+  color: var(--text-strong);
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: var(--editor-bg);
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--editor-bg);
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: var(--text-dim);
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: var(--text-strong); }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid var(--border);
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: var(--ref-title);
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: var(--blue);
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: var(--ref-desc); font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--canvas-bg);
+  container-type: size;
+}
+
+/* The error from the user's code, laid over the top of the canvas so the last
+   drawing stays visible behind it. */
+.error {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  max-height: 100%;
+  background: var(--overlay);
+  padding: 16px 56px 16px 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--error);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .error { padding-top: 48px; }
+
+/* Button that switches between dark and light mode, in the top-right corner. */
+.theme-toggle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+}
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  /* Pressing and dragging on a touch screen pours water rather than scrolling. */
+  touch-action: none;
+}
+
+
+/* The shape and speed sliders, along the bottom of the animation area. */
+.controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 10px 16px;
+  background: var(--overlay);
+  border-top: 1px solid var(--border);
+}
+.control {
+  flex: 1;
+  min-width: 110px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+}
+.control input { width: 100%; accent-color: var(--text); }
+/* A menu with something to its right: the colour menu's custom-colour swatch,
+   or the water menu's drain button. */
+.control-row { display: flex; gap: 6px; }
+.control-row select { flex: 1; }
+.control-row .icon-btn { font: inherit; padding: 2px 8px; white-space: nowrap; }
+.control-row :disabled { opacity: 0.4; cursor: default; }
+.control-row input {
+  width: 28px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--button-border);
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+.control select {
+  background: var(--button);
+  color: var(--text);
+  border: 1px solid var(--button-border);
+  border-radius: 4px;
+  padding: 2px 4px;
+  font: inherit;
+}
