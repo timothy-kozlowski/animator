@@ -284,7 +284,10 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 /* A menu with something to its right: the colour menu's custom-colour swatch,
    or the water menu's drain button. */
 .control-row { display: flex; gap: 6px; }
-.control-row select { flex: 1; }
+.control-row select { flex: 1; min-width: 0; }
+/* A control whose row holds buttons too needs more room than the others, or the
+   buttons run off the right-hand side when every control fits on one line. */
+.control.wide { min-width: 250px; }
 .control-row .icon-btn { font: inherit; padding: 2px 8px; white-space: nowrap; }
 .control-row :disabled { opacity: 0.4; cursor: default; }
 .control-row input {
